@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Announcements – Community Water Saver</title>
+
+  <!-- TailwindCSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet" />
+
+  <style>
+    body { font-family: 'Poppins', sans-serif; background: #e0f7fa; }
+    .hero-bg {
+      background-image: url('https://images.unsplash.com/photo-1598327108955-1a1bff99f06e?auto=format&fit=crop&w=1350&q=80');
+      background-size: cover;
+      background-position: center;
+      height: 40vh;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .overlay { background: rgba(0,0,0,0.5); position: absolute; inset: 0; }
+    .hero-text { color: white; text-align: center; z-index: 10; }
+    .card { background: rgba(255,255,255,0.95); backdrop-filter: blur(10px); border-radius: 20px; padding: 20px; margin-bottom: 12px; transition: transform 0.3s; }
+    .card:hover { transform: translateY(-3px); }
+    input, textarea { width: 100%; padding: 12px; margin-top: 6px; border-radius: 10px; border: 1px solid #ccc; font-size: 16px; }
+    button { padding: 12px 24px; background: linear-gradient(to right,#00c6ff,#0072ff); color: white; font-weight: 600; border-radius: 12px; margin-top: 12px; cursor: pointer; transition: transform 0.3s; }
+    button:hover { transform: translateY(-3px); }
+  </style>
+</head>
+
+<body>
+
+  <!-- Hero -->
+  <section class="hero-bg mb-12">
+    <div class="overlay"></div>
+    <div class="hero-text">
+      <h1 class="text-5xl font-bold drop-shadow-lg">📢 Announcements</h1>
+      <p class="text-lg mt-4 drop-shadow-md max-w-2xl mx-auto">Stay updated with the latest community notifications and water-saving alerts.</p>
+    </div>
+  </section>
+
+  <!-- Admin Announcement Form -->
+  <section class="max-w-3xl mx-auto px-6 mb-12">
+    <div class="card shadow-lg p-6">
+      <h2 class="text-2xl font-semibold text-blue-900 mb-4">Post Announcement (Admin Only)</h2>
+      <form id="announcementForm">
+        <label>Title</label>
+        <input type="text" id="title" placeholder="Announcement title" required />
+
+        <label>Message</label>
+        <textarea id="message" placeholder="Announcement content" required></textarea>
+
+        <button type="button" onclick="postAnnouncement()">Post</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- Announcements List -->
+  <section class="max-w-4xl mx-auto px-6">
+    <h2 class="text-3xl font-semibold text-blue-900 mb-6 text-center">Latest Announcements</h2>
+    <div id="announcementList"></div>
+  </section>
+
+  <script>
+    // Ensure admin is logged in to post
+    const isAdmin = localStorage.getItem("adminLoggedIn");
+
+    if (!isAdmin) {
+      document.getElementById("announcementForm").style.display = "none";
+    }
+
+    function postAnnouncement() {
+      const title = document.getElementById("title").value;
+      const message = document.getElementById("message").value;
+
+      if (!title || !message) {
+        alert("Please fill both fields!");
+        return;
+      }
+
+      const announcement = { title, message, date: new Date().toLocaleString() };
+      const existing = JSON.parse(localStorage.getItem("announcements")) || [];
+      existing.unshift(announcement); // newest first
+      localStorage.setItem("announcements", JSON.stringify(existing));
+
+      document.getElementById("announcementForm").reset();
+      loadAnnouncements();
+    }
+
+    function loadAnnouncements() {
+      const container = document.getElementById("announcementList");
+      const announcements = JSON.parse(localStorage.getItem("announcements")) || [];
+      container.innerHTML = "";
+
+      if (announcements.length === 0) {
+        container.innerHTML = `<p class="text-center text-blue-800 text-xl mt-6">No announcements yet.</p>`;
+        return;
+      }
+
+      announcements.forEach(a => {
+        container.innerHTML += `
+          <div class="card shadow-lg">
+            <h3 class="text-xl font-semibold text-blue-900 mb-2">${a.title}</h3>
+            <p>${a.message}</p>
+            <p class="text-sm text-gray-700 mt-2">📅 ${a.date}</p>
+          </div>
+        `;
+      });
+    }
+
+    loadAnnouncements();
+  </script>
+
+</body>
+</html>

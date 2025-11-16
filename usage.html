@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Community Water Usage</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    body { font-family: 'Poppins', sans-serif; background: linear-gradient(to right, #d0f0fd, #a2d2ff); margin:0; }
+    .glass { background: rgba(255, 255, 255, 0.35); backdrop-filter: blur(14px); border-radius: 20px; padding: 20px; transition: transform 0.3s, box-shadow 0.3s; }
+    .glass:hover { transform: translateY(-3px); box-shadow: 0 8px 20px rgba(0,0,0,0.2); }
+    .nav-link { padding:10px 20px; background:rgba(255,255,255,0.8); color:#0072ff; border-radius:10px; font-weight:600; cursor:pointer; transition:0.3s; text-decoration:none; display:inline-block; margin-right:10px; }
+    .nav-link:hover { background:white; transform:translateY(-2px); }
+    .add-btn { padding:12px 24px; background:#22c55e; color:white; border-radius:10px; font-weight:600; text-decoration:none; display:inline-block; transition:0.3s; }
+    .add-btn:hover { background:#16a34a; transform:translateY(-2px); }
+  </style>
+</head>
+
+<body class="min-h-screen p-6">
+
+  <!-- Navigation -->
+  <div class="flex flex-wrap justify-between items-center mb-6 max-w-5xl mx-auto gap-4">
+    <h1 class="text-4xl font-bold text-blue-900 drop-shadow-lg">💧 Community Water Usage Monitoring</h1>
+    <div class="flex flex-wrap gap-2">
+      <a href="water.html" class="nav-link">🏠 Home</a>
+      <a href="dashboard.html" class="nav-link">📊 Dashboard</a>
+      <a href="awareness.html" class="nav-link">💡 Awareness</a>
+      <a href="contact.html" class="nav-link">📞 Contact</a>
+      <a href="announcement.html" class="nav-link">📢 Announcements</a>
+      <a href="usage-input.html" class="add-btn">➕ Add Usage Data</a>
+    </div>
+  </div>
+
+  <!-- Usage Stats Cards -->
+  <div class="max-w-5xl mx-auto grid grid-cols-1 md:grid-cols-3 gap-6 mb-10">
+    <div class="glass text-center shadow-xl">
+      <h3 class="text-xl font-semibold text-blue-900">Daily Usage</h3>
+      <p id="dailyUsage" class="text-3xl font-bold text-blue-700 mt-2">0 L</p>
+      <p class="text-sm text-gray-600 mt-1">Today's consumption</p>
+    </div>
+    <div class="glass text-center shadow-xl">
+      <h3 class="text-xl font-semibold text-blue-900">Weekly Usage</h3>
+      <p id="weeklyUsage" class="text-3xl font-bold text-blue-700 mt-2">0 L</p>
+      <p class="text-sm text-gray-600 mt-1">Last 7 days</p>
+    </div>
+    <div class="glass text-center shadow-xl">
+      <h3 class="text-xl font-semibold text-blue-900">Monthly Usage</h3>
+      <p id="monthlyUsage" class="text-3xl font-bold text-blue-700 mt-2">0 L</p>
+      <p class="text-sm text-gray-600 mt-1">Last 30 days</p>
+    </div>
+  </div>
+
+  <!-- Usage Chart -->
+  <div class="max-w-5xl mx-auto glass shadow-xl rounded-2xl p-6 mb-10">
+    <h2 class="text-2xl font-semibold text-blue-900 text-center mb-4">Water Usage Trend (Past 7 Days)</h2>
+    <div style="position: relative; height: 320px; width: 100%;">
+      <canvas id="usageChart"></canvas>
+    </div>
+  </div>
+
+  <!-- Usage by Type -->
+  <div class="max-w-5xl mx-auto glass shadow-xl rounded-2xl p-6 mb-10">
+    <h2 class="text-2xl font-semibold text-blue-900 text-center mb-4">Usage by Type</h2>
+    <div style="position: relative; height: 260px; width: 100%;">
+      <canvas id="typeChart"></canvas>
+    </div>
+  </div>
+
+  <!-- Tips Section -->
+  <div class="max-w-5xl mx-auto glass shadow-xl rounded-2xl p-6">
+    <h2 class="text-2xl font-semibold text-blue-900 mb-4">💡 Water Saving Tips</h2>
+    <ul class="list-disc list-inside space-y-2 text-blue-800">
+      <li>Fix leaking taps and pipes immediately - saves up to 15L per day.</li>
+      <li>Turn off the tap while brushing teeth - saves 8L per minute.</li>
+      <li>Use buckets instead of showers where possible - saves 100L per shower.</li>
+      <li>Collect rainwater for garden or cleaning purposes - free water!</li>
+      <li>Recycle greywater for non-drinking purposes - reduces consumption by 30%.</li>
+    </ul>
+  </div>
+
+  <script>
+    let usageData = JSON.parse(localStorage.getItem("waterUsageData")) || [];
+
+    // Calculate usage statistics
+    function calculateUsage(){
+      const today = new Date().toISOString().split('T')[0];
+      const sevenDaysAgo = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString().split('T')[0];
+      const thirtyDaysAgo = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString().split('T')[0];
+
+      const dailyUsage = usageData
+        .filter(d => d.date === today)
+        .reduce((sum, d) => sum + d.amount, 0);
+
+      const weeklyUsage = usageData
+        .filter(d => d.date >= sevenDaysAgo)
+        .reduce((sum, d) => sum + d.amount, 0);
+
+      const monthlyUsage = usageData
+        .filter(d => d.date >= thirtyDaysAgo)
+        .reduce((sum, d) => sum + d.amount, 0);
+
+      document.getElementById("dailyUsage").textContent = dailyUsage.toLocaleString() + " L";
+      document.getElementById("weeklyUsage").textContent = weeklyUsage.toLocaleString() + " L";
+      document.getElementById("monthlyUsage").textContent = monthlyUsage.toLocaleString() + " L";
+    }
+
+    // Create usage trend chart
+    function createUsageChart(){
+      const last7Days = [];
+      for(let i = 6; i >= 0; i--){
+        const date = new Date(Date.now() - i * 24 * 60 * 60 * 1000);
+        last7Days.push(date.toISOString().split('T')[0]);
+      }
+
+      const usageByDay = last7Days.map(date => {
+        return usageData
+          .filter(d => d.date === date)
+          .reduce((sum, d) => sum + d.amount, 0);
+      });
+
+      const labels = last7Days.map(date => {
+        const d = new Date(date);
+        return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+      });
+
+      const ctx = document.getElementById("usageChart").getContext("2d");
+      new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels: labels,
+          datasets: [{
+            label: 'Water Usage (L)',
+            data: usageByDay,
+            borderColor: '#0072ff',
+            backgroundColor: 'rgba(0, 114, 255, 0.2)',
+            tension: 0.3,
+            fill: true,
+            pointRadius: 5,
+            pointHoverRadius: 7
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: true },
+            tooltip: {
+              callbacks: {
+                label: function(context) {
+                  return 'Usage: ' + context.parsed.y.toLocaleString() + ' L';
+                }
+              }
+            }
+          },
+          scales: {
+            y: { 
+              beginAtZero: true, 
+              title: { display: true, text: 'Liters' },
+              ticks: {
+                callback: function(value) {
+                  return value.toLocaleString() + ' L';
+                }
+              }
+            },
+            x: { title: { display: true, text: 'Date' } }
+          }
+        }
+      });
+    }
+
+    // Create usage by type chart
+    function createTypeChart(){
+      const types = ['Residential', 'Commercial', 'Industrial', 'Public'];
+      const usageByType = types.map(type => {
+        return usageData
+          .filter(d => d.type === type)
+          .reduce((sum, d) => sum + d.amount, 0);
+      });
+
+      const ctx = document.getElementById("typeChart").getContext("2d");
+      new Chart(ctx, {
+        type: 'doughnut',
+        data: {
+          labels: types,
+          datasets: [{
+            data: usageByType,
+            backgroundColor: ['#3b82f6', '#22c55e', '#f59e0b', '#8b5cf6'],
+            borderWidth: 2
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { position: 'bottom' },
+            tooltip: {
+              callbacks: {
+                label: function(context) {
+                  const total = context.dataset.data.reduce((a, b) => a + b, 0);
+                  const percentage = total > 0 ? ((context.parsed / total) * 100).toFixed(1) : 0;
+                  return context.label + ': ' + context.parsed.toLocaleString() + ' L (' + percentage + '%)';
+                }
+              }
+            }
+          }
+        }
+      });
+    }
+
+    // Initialize
+    calculateUsage();
+    createUsageChart();
+    createTypeChart();
+
+    // Show message if no data
+    if(usageData.length === 0){
+      document.getElementById("dailyUsage").textContent = "No data";
+      document.getElementById("weeklyUsage").textContent = "No data";
+      document.getElementById("monthlyUsage").textContent = "No data";
+    }
+  </script>
+</body>
+</html>

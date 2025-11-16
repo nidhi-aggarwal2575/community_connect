@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Log Water Usage – Community Water Saver</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet" />
+  <style>
+    body { font-family:'Poppins', sans-serif; margin:0; background: linear-gradient(to bottom, #e0f7fa, #b2ebf2);}
+    .container { max-width:600px; margin:50px auto; background:white; padding:30px; border-radius:20px; box-shadow:0 8px 25px rgba(0,0,0,0.1);}
+    h1 { text-align:center; font-size:2rem; color:#0072ff; margin-bottom:20px; }
+    input, select { width:100%; padding:12px; margin:10px 0; border-radius:10px; border:1px solid #ccc; font-size:16px; box-sizing:border-box; }
+    button { width:100%; padding:14px; margin-top:10px; border-radius:12px; font-weight:600; cursor:pointer; background: linear-gradient(to right,#00c6ff,#0072ff); color:white; transition:0.3s; border:none;}
+    button:hover { transform:translateY(-3px);}
+    .back-btn { background:#6b7280; margin-bottom:20px; }
+    .back-btn:hover { background:#4b5563; }
+    .info-box { background:#e0f7fa; padding:15px; border-radius:10px; margin-bottom:20px; border-left:4px solid #0072ff; }
+    .recent-entries { margin-top:30px; }
+    .entry-card { background:#f0f9ff; padding:15px; border-radius:10px; margin-bottom:10px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <button onclick="window.location.href='water.html'" class="back-btn">← Back to Home</button>
+    <h1>💧 Log Water Usage</h1>
+    
+    <div class="info-box">
+      <strong>📊 Track your water consumption</strong><br>
+      Enter your daily water usage to help monitor community consumption patterns.
+    </div>
+
+    <label><strong>Date</strong></label>
+    <input type="date" id="usageDate" required />
+
+    <label><strong>Household/Unit Name</strong></label>
+    <input type="text" id="householdName" placeholder="e.g., Building A - Apt 101" required />
+
+    <label><strong>Water Usage (Liters)</strong></label>
+    <input type="number" id="usageAmount" placeholder="Enter liters used" min="0" required />
+
+    <label><strong>Usage Type</strong></label>
+    <select id="usageType">
+      <option value="Residential">Residential</option>
+      <option value="Commercial">Commercial</option>
+      <option value="Industrial">Industrial</option>
+      <option value="Public">Public Facility</option>
+    </select>
+
+    <button onclick="submitUsage()">Submit Usage Data</button>
+
+    <div class="recent-entries">
+      <h2 style="color:#0072ff; margin-bottom:15px;">📋 Recent Entries</h2>
+      <div id="recentEntries"></div>
+    </div>
+  </div>
+
+  <script>
+    // Check if user is logged in
+    if(!localStorage.getItem("userLoggedIn") && !localStorage.getItem("adminLoggedIn")){
+      alert("Please login first!");
+      window.location.href = "login.html";
+    }
+
+    // Set today's date as default
+    document.getElementById("usageDate").valueAsDate = new Date();
+
+    function submitUsage(){
+      const date = document.getElementById("usageDate").value;
+      const household = document.getElementById("householdName").value.trim();
+      const amount = document.getElementById("usageAmount").value;
+      const type = document.getElementById("usageType").value;
+      const username = localStorage.getItem("username");
+
+      if(!date || !household || !amount){
+        alert("Please fill all fields.");
+        return;
+      }
+
+      if(amount <= 0){
+        alert("Please enter a valid usage amount.");
+        return;
+      }
+
+      const usageEntry = {
+        date: date,
+        household: household,
+        amount: parseInt(amount),
+        type: type,
+        username: username || 'Anonymous',
+        timestamp: new Date().toLocaleString()
+      };
+
+      let existing = JSON.parse(localStorage.getItem("waterUsageData")) || [];
+      existing.push(usageEntry);
+      localStorage.setItem("waterUsageData", JSON.stringify(existing));
+
+      alert("✅ Water usage data submitted successfully!");
+      
+      // Clear form
+      document.getElementById("householdName").value = "";
+      document.getElementById("usageAmount").value = "";
+      
+      loadRecentEntries();
+    }
+
+    function loadRecentEntries(){
+      const container = document.getElementById("recentEntries");
+      const username = localStorage.getItem("username");
+      let allEntries = JSON.parse(localStorage.getItem("waterUsageData")) || [];
+      
+      // Filter by user if not admin
+      const isAdmin = localStorage.getItem("adminLoggedIn");
+      if(!isAdmin){
+        allEntries = allEntries.filter(e => e.username === username);
+      }
+      
+      // Show last 5 entries
+      const recentEntries = allEntries.slice(-5).reverse();
+      
+      if(recentEntries.length === 0){
+        container.innerHTML = `<p class="text-gray-600 text-center">No entries yet.</p>`;
+        return;
+      }
+
+      container.innerHTML = "";
+      recentEntries.forEach(entry => {
+        container.innerHTML += `
+          <div class="entry-card">
+            <p><strong>📅 Date:</strong> ${entry.date}</p>
+            <p><strong>🏠 Household:</strong> ${entry.household}</p>
+            <p><strong>💧 Usage:</strong> ${entry.amount} L</p>
+            <p><strong>📊 Type:</strong> ${entry.type}</p>
+          </div>
+        `;
+      });
+    }
+
+    loadRecentEntries();
+  </script>
+</body>
+</html>

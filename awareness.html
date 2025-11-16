@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Water Awareness – Community Water Saver</title>
+
+  <!-- TailwindCSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet" />
+
+  <style>
+    body { font-family: 'Poppins', sans-serif; background: #e0f7fa; }
+    .hero-bg {
+      background-image: url('https://images.unsplash.com/photo-1502877338535-766e1452684a?auto=format&fit=crop&w=1350&q=80');
+      background-size: cover;
+      background-position: center;
+      height: 60vh;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .overlay { background: rgba(0,0,0,0.5); position: absolute; inset: 0; }
+    .hero-text { color: white; text-align: center; z-index: 10; }
+    .card { background: rgba(255,255,255,0.9); backdrop-filter: blur(10px); border-radius: 20px; padding: 20px; transition: transform 0.3s; }
+    .card:hover { transform: translateY(-5px); }
+    h2 { color: #0072ff; }
+  </style>
+</head>
+
+<body>
+
+  <!-- Hero Section -->
+  <section class="hero-bg mb-12">
+    <div class="overlay"></div>
+    <div class="hero-text">
+      <h1 class="text-5xl font-bold drop-shadow-lg">💧 Water Awareness & Tips</h1>
+      <p class="text-lg mt-4 drop-shadow-md max-w-2xl mx-auto">Learn how to save water, reduce wastage, and make your community more sustainable.</p>
+    </div>
+  </section>
+
+  <!-- Tips Section -->
+  <section class="max-w-6xl mx-auto px-6 grid grid-cols-1 md:grid-cols-3 gap-8 mb-12">
+    <div class="card shadow-lg text-center p-6">
+      <h2 class="text-2xl font-semibold mb-4">💡 Save Every Drop</h2>
+      <p>Turn off taps while brushing or washing. Small actions daily save thousands of liters per year.</p>
+    </div>
+    <div class="card shadow-lg text-center p-6">
+      <h2 class="text-2xl font-semibold mb-4">🚿 Fix Leaks</h2>
+      <p>Report leakages immediately. Even a slow drip wastes over 15 liters of water per day.</p>
+    </div>
+    <div class="card shadow-lg text-center p-6">
+      <h2 class="text-2xl font-semibold mb-4">💧 Collect Rainwater</h2>
+      <p>Set up rainwater harvesting systems. Reduce dependence on municipal water and save resources.</p>
+    </div>
+  </section>
+
+  <!-- Facts Section -->
+  <section class="max-w-5xl mx-auto px-6 mb-12">
+    <h2 class="text-3xl font-bold text-center text-blue-900 mb-8">🌍 Did You Know?</h2>
+    <ul class="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <li class="card p-4 shadow-md">
+        <strong>1.</strong> Over 1.2 billion people worldwide lack access to safe drinking water.
+      </li>
+      <li class="card p-4 shadow-md">
+        <strong>2.</strong> Fixing leaks can save up to 10% of water consumption in households.
+      </li>
+      <li class="card p-4 shadow-md">
+        <strong>3.</strong> Water-efficient appliances reduce bills and save the environment.
+      </li>
+      <li class="card p-4 shadow-md">
+        <strong>4.</strong> 1 liter of water wasted per second amounts to 31,536 liters per year!
+      </li>
+    </ul>
+  </section>
+
+  <!-- CTA Section -->
+  <section class="text-center mb-12 px-6">
+    <h2 class="text-3xl font-semibold text-blue-900 mb-4">📢 Take Action Today</h2>
+    <p class="mb-6 max-w-xl mx-auto">Be part of the change. Report leakages and help make your community water-efficient.</p>
+    <a href="water.html">
+      <button class="px-8 py-4 bg-gradient-to-r from-blue-400 to-teal-300 text-white font-semibold rounded-3xl shadow-xl hover:scale-105 transition transform duration-300">
+        Report a Leakage
+      </button>
+    </a>
+  </section>
+
+</body>
+</html>

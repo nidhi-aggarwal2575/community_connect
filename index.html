@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Community Water Saver</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet" />
+  <style>
+    body { font-family: 'Poppins', sans-serif; margin:0; background: linear-gradient(to bottom, #e0f7fa, #b2ebf2);}
+    .hero { background-image: url('https://images.unsplash.com/photo-1469474968028-56623f02e42e?auto=format&fit=crop&w=1350&q=80'); background-size: cover; background-position: center; position: relative; height: 70vh; display:flex; align-items:center; justify-content:center; color:white; text-align:center;}
+    .overlay { position:absolute; inset:0; background: rgba(0,0,0,0.5);}
+    .hero-content { position:relative; z-index:10; max-width:800px; }
+    .btn-cta { background: linear-gradient(to right, #00c6ff, #0072ff); color:white; padding:12px 25px; border-radius:50px; font-weight:600; margin:10px; cursor:pointer; transition: transform 0.3s; text-decoration:none; display:inline-block; border:none; }
+    .btn-cta:hover { transform: translateY(-3px);}
+    .section { max-width:1000px; margin:40px auto; padding:20px; }
+    .card { background:white; border-radius:20px; padding:20px; box-shadow:0 8px 20px rgba(0,0,0,0.1); margin-bottom:20px; }
+    .logout-btn { position:absolute; top:20px; right:20px; padding:10px 20px; border-radius:50px; font-weight:600; background:#ef4444; color:white; cursor:pointer; transition:0.3s; border:none;}
+    .logout-btn:hover { background:#dc2626;}
+    .nav-menu { position:absolute; top:20px; left:20px; display:flex; gap:10px; flex-wrap:wrap; z-index:20; }
+    .nav-link { padding:10px 20px; background:rgba(255,255,255,0.9); color:#0072ff; border-radius:50px; font-weight:600; cursor:pointer; transition:0.3s; text-decoration:none; display:inline-block; }
+    .nav-link:hover { background:white; transform:translateY(-2px); }
+  </style>
+</head>
+
+<body>
+
+  <!-- Navigation Menu (visible when logged in) -->
+  <div id="navMenu" class="nav-menu" style="display:none;">
+    <a href="dashboard.html" class="nav-link">📊 Dashboard</a>
+    <a href="usage.html" class="nav-link">💧 Usage</a>
+    <a href="awareness.html" class="nav-link">💡 Awareness</a>
+    <a href="contact.html" class="nav-link">📞 Contact</a>
+    <a href="announcement.html" class="nav-link">📢 Announcements</a>
+  </div>
+
+  <!-- Logout Button -->
+  <button id="logoutBtn" class="logout-btn" style="display:none;" onclick="logout()">Logout</button>
+
+  <!-- Hero Section -->
+  <div class="hero">
+    <div class="overlay"></div>
+    <div class="hero-content">
+      <h1 class="text-5xl font-bold mb-4 drop-shadow-lg">💧 Save Water, Save Community</h1>
+      <p class="mb-6 drop-shadow-md">Learn water-saving tips, report leakages, and track community water usage.</p>
+      <div id="heroButtons">
+        <a href="login.html" class="btn-cta">Login</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Awareness Section -->
+  <div class="section">
+    <h2 class="text-3xl font-bold mb-6 text-center text-blue-900">💡 Water Saving Tips & Facts</h2>
+    <div class="grid md:grid-cols-3 gap-6">
+      <div class="card">
+        <h3 class="font-semibold text-xl mb-2">Tip 1</h3>
+        <p>Turn off taps while brushing and save up to 8 liters per minute.</p>
+      </div>
+      <div class="card">
+        <h3 class="font-semibold text-xl mb-2">Tip 2</h3>
+        <p>Fix leaks promptly – even a small drip wastes 20 liters a day.</p>
+      </div>
+      <div class="card">
+        <h3 class="font-semibold text-xl mb-2">Fact</h3>
+        <p>Over 1.2 billion people globally lack access to clean water.</p>
+      </div>
+      <div class="card">
+        <h3 class="font-semibold text-xl mb-2">Tip 3</h3>
+        <p>Use a bucket instead of a hose to wash vehicles to save hundreds of liters.</p>
+      </div>
+      <div class="card">
+        <h3 class="font-semibold text-xl mb-2">Tip 4</h3>
+        <p>Collect rainwater for gardening and non-drinking purposes.</p>
+      </div>
+      <div class="card">
+        <h3 class="font-semibold text-xl mb-2">Fact</h3>
+        <p>Household leaks can waste nearly 10,000 gallons of water annually.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Post-Login Section -->
+  <div class="section" id="userActions" style="display:none;">
+    <h2 class="text-3xl font-bold mb-6 text-center text-blue-900">Your Actions</h2>
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 justify-center">
+      <a href="waterLeakage.html" class="btn-cta text-center">🚨 Report Leakage</a>
+      <a href="status.html" class="btn-cta text-center">📋 View My Reports</a>
+      <a href="usage-input.html" class="btn-cta text-center">💧 Log Water Usage</a>
+      <a href="dashboard.html" class="btn-cta text-center">📊 Community Dashboard</a>
+    </div>
+  </div>
+
+  <script>
+    function showUserActions(){
+      document.getElementById("heroButtons").style.display="none";
+      document.getElementById("userActions").style.display="block";
+      document.getElementById("logoutBtn").style.display="block";
+      document.getElementById("navMenu").style.display="flex";
+    }
+
+    function logout(){
+      localStorage.removeItem("userLoggedIn");
+      localStorage.removeItem("adminLoggedIn");
+      localStorage.removeItem("username");
+      location.reload();
+    }
+
+    // Check if user is logged in
+    if(localStorage.getItem("userLoggedIn") || localStorage.getItem("adminLoggedIn")) {
+      showUserActions();
+    }
+  </script>
+
+</body>
+</html>

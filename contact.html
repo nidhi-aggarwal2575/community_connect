@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Contact & Emergency – Community Water Saver</title>
+
+  <!-- TailwindCSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet" />
+
+  <style>
+    body { font-family: 'Poppins', sans-serif; background: #e0f7fa; }
+    .hero-bg {
+      background-image: url('https://images.unsplash.com/photo-1501876725168-00c445821c9e?auto=format&fit=crop&w=1350&q=80');
+      background-size: cover;
+      background-position: center;
+      height: 50vh;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .overlay { background: rgba(0,0,0,0.5); position: absolute; inset: 0; }
+    .hero-text { color: white; text-align: center; z-index: 10; }
+    .card { background: rgba(255,255,255,0.9); backdrop-filter: blur(10px); border-radius: 20px; padding: 20px; transition: transform 0.3s; }
+    .card:hover { transform: translateY(-5px); }
+    input, textarea { width: 100%; padding: 12px; margin-top: 6px; border-radius: 10px; border: 1px solid #ccc; font-size: 16px; }
+    button { padding: 12px 24px; background: linear-gradient(to right,#00c6ff,#0072ff); color: white; font-weight: 600; border-radius: 12px; margin-top: 12px; cursor: pointer; transition: transform 0.3s; }
+    button:hover { transform: translateY(-3px); }
+  </style>
+</head>
+
+<body>
+
+  <!-- Hero Section -->
+  <section class="hero-bg mb-12">
+    <div class="overlay"></div>
+    <div class="hero-text">
+      <h1 class="text-5xl font-bold drop-shadow-lg">📞 Contact & Emergency</h1>
+      <p class="text-lg mt-4 drop-shadow-md max-w-2xl mx-auto">Reach us or report urgent water issues immediately.</p>
+    </div>
+  </section>
+
+  <!-- Emergency Contacts -->
+  <section class="max-w-6xl mx-auto px-6 mb-12">
+    <h2 class="text-3xl font-semibold text-blue-900 mb-6 text-center">🚨 Emergency Contacts</h2>
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+      <div class="card shadow-lg text-center">
+        <h3 class="text-xl font-semibold mb-2">Municipal Water Dept.</h3>
+        <p>Phone: <a href="tel:1800123456" class="text-blue-700">1800-123-456</a></p>
+        <p>Email: <a href="mailto:waterdept@city.gov" class="text-blue-700">waterdept@city.gov</a></p>
+      </div>
+      <div class="card shadow-lg text-center">
+        <h3 class="text-xl font-semibold mb-2">Leakage Reporting</h3>
+        <p>Phone: <a href="tel:1800654321" class="text-blue-700">1800-654-321</a></p>
+        <p>Email: <a href="mailto:report@communitywater.org" class="text-blue-700">report@communitywater.org</a></p>
+      </div>
+      <div class="card shadow-lg text-center">
+        <h3 class="text-xl font-semibold mb-2">Emergency Services</h3>
+        <p>Phone: <a href="tel:108" class="text-blue-700">108</a></p>
+        <p>Email: <a href="mailto:emergency@city.gov" class="text-blue-700">emergency@city.gov</a></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Feedback Form -->
+  <section class="max-w-3xl mx-auto px-6 mb-12">
+    <h2 class="text-3xl font-semibold text-blue-900 mb-6 text-center">💬 Send Feedback / Complaint</h2>
+    <div class="card shadow-lg p-6">
+      <form id="feedbackForm">
+        <label>Name</label>
+        <input type="text" id="name" placeholder="Your full name" required />
+
+        <label>Email</label>
+        <input type="email" id="email" placeholder="Your email" required />
+
+        <label>Message</label>
+        <textarea id="message" placeholder="Write your feedback or complaint" required></textarea>
+
+        <button type="button" onclick="saveFeedback()">Submit</button>
+      </form>
+    </div>
+  </section>
+
+  <script>
+    function saveFeedback() {
+      const name = document.getElementById("name").value;
+      const email = document.getElementById("email").value;
+      const message = document.getElementById("message").value;
+
+      if(!name || !email || !message){
+        alert("Please fill all fields!");
+        return;
+      }
+
+      const feedback = { name, email, message, date: new Date().toLocaleString() };
+      const existing = JSON.parse(localStorage.getItem("feedbacks")) || [];
+      existing.push(feedback);
+      localStorage.setItem("feedbacks", JSON.stringify(existing));
+
+      alert("Thank you! Your feedback has been submitted.");
+      document.getElementById("feedbackForm").reset();
+    }
+  </script>
+
+</body>
+</html>
